@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Robo-Advisor Engine (Python Backend)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* BASIC STYLING */
+    :root { font-family: system-ui, sans-serif; line-height: 1.5; --primary: #111827; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f5f7; color: #1f2937; }
+    .app { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; border-bottom: 2px solid #f3f4f6; padding-bottom: 0.5rem; margin-top: 0; }
+    
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
+    input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem; }
+    
+    .btn { background: var(--primary); color: white; padding: 0.5rem 1rem; border: none; border-radius: 0.375rem; cursor: pointer; font-size: 0.9rem; }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    
+    /* TABS */
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .tab { padding: 0.5rem 1rem; background: #e5e7eb; border-radius: 99px; font-size: 0.85rem; cursor: pointer; }
+    .tab.active { background: var(--primary); color: white; }
+    
+    .step { display: none; }
+    .step.active { display: block; }
+    
+    /* GOAL LIST */
+    .goal-item { background: #f9fafb; border: 1px solid #e5e7eb; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.5rem; }
+    .tag { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 99px; font-size: 0.75rem; background: #dbeafe; color: #1e40af; }
+    
+    /* SUMMARY AREA */
+    #summaryOutput { white-space: pre-wrap; background: #1f2937; color: #f3f4f6; padding: 1rem; border-radius: 0.5rem; font-family: monospace; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="card">
+    <header>
+      <h1>Global Robo-Advisor Engine</h1>
+      <p style="color:#6b7280; font-size: 0.9rem;">Powered by Python Flask Backend</p>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active" onclick="showStep(1)">1. Profile</div>
+      <div class="tab" onclick="showStep(2)">2. Goals</div>
+      <div class="tab" onclick="showStep(3)">3. Risk</div>
+      <div class="tab" onclick="showStep(4)">4. Review</div>
+    </div>
+
+    <div id="step1" class="step active">
+      <h2>Investor Profile</h2>
+      <div class="grid">
+        <div class="field"><label>Name</label><input type="text" id="profileName" placeholder="Client Name"></div>
+        <div class="field"><label>Age</label><input type="number" id="profileAge" placeholder="35"></div>
+        <div class="field"><label>Income Currency</label><input type="text" id="currency" value="USD"></div>
+      </div>
+      <button class="btn" onclick="showStep(2)">Next &rarr;</button>
+    </div>
+
+    <div id="step2" class="step">
+      <h2>Define Goals</h2>
+      <div class="grid" style="background: #f0fdf4; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+        <div class="field"><label>Goal Name</label><input type="text" id="goalName" placeholder="e.g. Retirement"></div>
+        <div class="field"><label>Category</label>
+          <select id="goalCategory">
+            <option>Retirement</option><option>Education</option><option>Health</option><option>Home</option>
+          </select>
+        </div>
+        <div class="field"><label>Target Amount</label><input type="number" id="goalAmount" placeholder="100000"></div>
+        <div class="field"><label>Target Date</label><input type="month" id="goalDate"></div>
+        <div style="grid-column: span 2; text-align: right;">
+          <button class="btn" onclick="addGoal()">+ Add Goal</button>
+        </div>
+      </div>
+      <div id="goalsList"></div>
+      <div style="margin-top: 1rem;">
+        <button class="btn btn-secondary" onclick="showStep(1)">&larr; Back</button>
+        <button class="btn" onclick="showStep(3)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div id="step3" class="step">
+      <h2>Risk & Contributions</h2>
+      <div class="grid">
+        <div class="field"><label>Risk Profile</label>
+          <select id="riskBand">
+            <option>Conservative</option><option selected>Balanced</option><option>Growth</option><option>High Growth</option>
+          </select>
+        </div>
+        <div class="field"><label>Monthly Contribution</label><input type="number" id="monthlyContrib" placeholder="2000"></div>
+      </div>
+      <div class="field">
+        <label>Advanced Options</label>
+        <div style="display: flex; gap: 1rem;">
+          <label><input type="checkbox" id="enablePrivate"> Allow Private Markets</label>
+          <label><input type="checkbox" id="enableCrypto"> Allow Crypto</label>
+        </div>
+      </div>
+      <div style="margin-top: 1rem;">
+        <button class="btn btn-secondary" onclick="showStep(2)">&larr; Back</button>
+        <button class="btn" onclick="generatePlan()">Generate Plan &rarr;</button>
+      </div>
+    </div>
+
+    <div id="step4" class="step">
+      <h2>Final IPS Plan</h2>
+      <p style="font-size: 0.9rem; color: #6b7280;">Calculated by Python Engine</p>
+      <div id="summaryOutput">Processing...</div>
+      <div style="margin-top: 1rem;">
+        <button class="btn btn-secondary" onclick="showStep(3)">&larr; Edit Inputs</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // STATE MANAGEMENT
+  let goals = [];
+  
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('step'+n).classList.add('active');
+    document.querySelectorAll('.tab')[n-1].classList.add('active');
+  }
+
+  function addGoal() {
+    const name = document.getElementById('goalName').value;
+    const amount = document.getElementById('goalAmount').value;
+    const date = document.getElementById('goalDate').value;
+    const category = document.getElementById('goalCategory').value;
+
+    if(!name || !amount || !date) return alert("Please fill all goal fields");
+
+    goals.push({ name, amount, date, category });
+    renderGoals();
+    
+    // Clear inputs
+    document.getElementById('goalName').value = '';
+    document.getElementById('goalAmount').value = '';
+  }
+
+  function renderGoals() {
+    const container = document.getElementById('goalsList');
+    container.innerHTML = goals.map((g, i) => `
+      <div class="goal-item">
+        <strong>${g.name}</strong> (${g.category}) <br>
+        Target: ${g.amount} by ${g.date}
+        <button onclick="goals.splice(${i},1); renderGoals()" style="float:right; color:red; border:none; background:none; cursor:pointer;">&times;</button>
+      </div>
+    `).join('');
+  }
+
+  // --- API INTEGRATION ---
+  async function generatePlan() {
+    showStep(4);
+    document.getElementById('summaryOutput').innerText = "Connecting to Python Engine...";
+
+    const payload = {
+      profile: {
+        name: document.getElementById('profileName').value,
+        age: document.getElementById('profileAge').value,
+        currency: document.getElementById('currency').value
+      },
+      goals: goals,
+      risk: {
+        band: document.getElementById('riskBand').value,
+        enablePrivate: document.getElementById('enablePrivate').checked,
+        enableCrypto: document.getElementById('enableCrypto').checked
+      },
+      contributions: {
+        targetMonthly: document.getElementById('monthlyContrib').value
+      }
+    };
+
+    try {
+      const response = await fetch('/api/save_and_analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      const result = await response.json();
+      displayResults(result.data);
+      
+    } catch (err) {
+      document.getElementById('summaryOutput').innerText = "Error connecting to server. Make sure app.py is running.\n\n" + err;
+    }
+  }
+
+  function displayResults(data) {
+    let output = `INVESTMENT POLICY STATEMENT\n---------------------------\n`;
+    output += `Client: ${data.profile.name || 'N/A'}\n`;
+    output += `Risk Profile: ${data.risk.band}\n`;
+    output += `Monthly Contribution: ${data.contributions.targetMonthly}\n\n`;
+    
+    output += `GOAL ANALYSIS:\n`;
+    
+    data.goals.forEach((g, i) => {
+      const analysis = g.analysis;
+      output += `${i+1}. ${g.name} (${g.category})\n`;
+      output += `   Horizon: ${analysis.years} years\n`;
+      output += `   Strategy: ${analysis.portfolio_name}\n`;
+      output += `   Expected Return: ${analysis.expected_return}%\n`;
+      output += `   Feasibility: ${analysis.status} (Score: ${analysis.feasibility_score})\n`;
+      output += `   Required Monthly: ${analysis.required_monthly}\n`;
+      output += `   Allocation:\n`;
+      for (const [asset, weight] of Object.entries(analysis.final_weights)) {
+        output += `     - ${asset}: ${(weight*100).toFixed(1)}%\n`;
+      }
+      output += `\n`;
+    });
+
+    document.getElementById('summaryOutput').innerText = output;
+  }
+  
+  // Load data on startup
+  window.onload = async () => {
+    try {
+      const res = await fetch('/api/load');
+      const data = await res.json();
+      if(data.goals) {
+        goals = data.goals;
+        renderGoals();
+        document.getElementById('profileName').value = data.profile.name || '';
+      }
+    } catch(e) { console.log("No saved data found."); }
+  };
+</script>
+</body>
+</html>

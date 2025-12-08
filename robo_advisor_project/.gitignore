@@ -1,0 +1,13 @@
+# Python & Virtual Env
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Data stores
+*.json
+*.db
+instance/
+
+# OS specific
+.DS_Store
