@@ -2,213 +2,264 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Robo-Advisor Engine (Pro Version)</title>
+  <title>WealthEngine | Institutional Robo-Advisor</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
   <style>
-    /* BASIC STYLING */
-    :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; --primary: #2563eb; --bg: #f3f4f6; }
+    /* --- MODERN FINTECH THEME --- */
+    :root { 
+      --primary: #0f172a; 
+      --accent: #2563eb; 
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f8fafc; 
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: #1f2937; }
-    .app { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-    .card { background: white; padding: 2.5rem; border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    body { margin: 0; background: var(--bg); color: var(--text-main); font-family: 'Inter', -apple-system, sans-serif; line-height: 1.5; }
     
-    h1 { margin-top: 0; font-size: 1.75rem; color: #111827; }
-    h2 { font-size: 1.25rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; margin-top: 0; color: #374151; }
-    h3 { font-size: 1rem; font-weight: 600; color: #4b5563; margin-bottom: 0.25rem; }
+    .app-container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
     
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    .field { margin-bottom: 1.25rem; }
-    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem; color: #4b5563; }
-    input, select, textarea { width: 100%; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 0.375rem; font-size: 1rem; }
-    input:focus, select:focus { border-color: var(--primary); outline: none; ring: 2px var(--primary); }
+    /* HEADER */
+    header { text-align: center; margin-bottom: 2.5rem; }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.05em; margin: 0; color: var(--primary); }
+    header p { color: var(--text-muted); font-size: 1rem; }
+
+    /* CARD STYLING */
+    .card { background: var(--card-bg); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.05); padding: 2rem; border: 1px solid #e2e8f0; }
     
-    .btn { background: var(--primary); color: white; padding: 0.6rem 1.2rem; border: none; border-radius: 0.375rem; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: opacity 0.2s; }
-    .btn:hover { opacity: 0.9; }
-    .btn-secondary { background: #e5e7eb; color: #374151; }
+    /* NAVIGATION */
+    .nav-pills { display: flex; gap: 0.5rem; background: #f1f5f9; padding: 0.3rem; border-radius: 0.75rem; margin-bottom: 2rem; justify-content: center; }
+    .nav-item { padding: 0.6rem 1.2rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.9rem; font-weight: 500; color: var(--text-muted); transition: all 0.2s; }
+    .nav-item.active { background: white; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 600; }
     
-    /* TABS */
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 1px; }
-    .tab { padding: 0.75rem 1.25rem; background: transparent; border-bottom: 2px solid transparent; cursor: pointer; color: #6b7280; font-weight: 500; }
-    .tab.active { border-bottom-color: var(--primary); color: var(--primary); }
-    
-    .step { display: none; animation: fadeIn 0.3s ease-in-out; }
+    /* STEPS & FORMS */
+    .step { display: none; animation: slideUp 0.3s ease-out; }
     .step.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     
-    /* GOAL LIST */
-    .goal-item { background: #f9fafb; border: 1px solid #e5e7eb; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
-    .tag { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 99px; font-size: 0.75rem; background: #dbeafe; color: #1e40af; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+    .field-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em; }
+    input, select { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 1rem; transition: border-color 0.2s; }
+    input:focus, select:focus { border-color: var(--accent); outline: none; ring: 2px var(--accent); }
+
+    /* BUTTONS */
+    .btn { background: var(--primary); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
+    .btn:hover { background: #1e293b; transform: translateY(-1px); }
+    .btn-secondary { background: white; border: 1px solid #cbd5e1; color: var(--text-main); }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-action { width: 100%; margin-top: 1rem; background: var(--accent); }
+
+    /* GOAL LIST ITEMS */
+    .goal-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+    .goal-info strong { display: block; font-size: 1.1rem; }
+    .goal-info span { font-size: 0.85rem; color: var(--text-muted); }
     
-    /* SUMMARY AREA */
-    #summaryOutput { 
-      white-space: pre-wrap; 
-      background: #1e293b; 
-      color: #e2e8f0; 
-      padding: 2rem; 
-      border-radius: 0.5rem; 
-      font-family: 'Courier New', Courier, monospace; 
-      font-size: 0.9rem; 
-      line-height: 1.4;
-      border: 1px solid #334155;
+    /* REPORT / IPS STYLING */
+    #reportView { background: white; border-radius: 0.5rem; }
+    .report-header { border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 2rem; }
+    .report-section { margin-bottom: 2.5rem; }
+    .report-title { font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25rem; }
+    
+    .goal-report-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; page-break-inside: avoid; }
+    .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .status-success { background: #dcfce7; color: #166534; }
+    .status-danger { background: #fee2e2; color: #991b1b; }
+
+    /* CHART CONTAINER */
+    .chart-container { position: relative; height: 250px; width: 100%; margin-top: 1.5rem; }
+
+    /* PRINT OPTIMIZATION */
+    @media print {
+      body { background: white; }
+      .app-container { margin: 0; padding: 0; max-width: 100%; }
+      .nav-pills, .btn, .no-print { display: none; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .goal-report-item { break-inside: avoid; border: 1px solid #ccc; }
     }
   </style>
 </head>
 <body>
 
-<div class="app">
-  <div class="card">
-    <header>
-      <h1>Global Robo-Advisor Engine</h1>
-      <p style="color:#6b7280; font-size: 0.95rem; margin-bottom: 2rem;">Powered by Python Flask & Institutional Models</p>
-    </header>
+<div class="app-container">
+  <header class="no-print">
+    <h1>WealthEngine</h1>
+    <p>Institutional Grade Investment Planning</p>
+  </header>
 
-    <div class="tabs">
-      <div class="tab active" onclick="showStep(1)">1. Investor Profile</div>
-      <div class="tab" onclick="showStep(2)">2. Goals & Horizon</div>
-      <div class="tab" onclick="showStep(3)">3. Risk & Preferences</div>
-      <div class="tab" onclick="showStep(4)">4. IPS Report</div>
+  <div class="card">
+    <div class="nav-pills no-print">
+      <div class="nav-item active" onclick="showStep(1)">1. Profile</div>
+      <div class="nav-item" onclick="showStep(2)">2. Goals</div>
+      <div class="nav-item" onclick="showStep(3)">3. Strategy</div>
+      <div class="nav-item" onclick="showStep(4)">4. IPS Report</div>
     </div>
 
     <div id="step1" class="step active">
-      <h2>Who is this plan for?</h2>
-      <div class="grid">
-        <div class="field"><label>Client Name</label><input type="text" id="profileName" placeholder="e.g., John Doe"></div>
-        <div class="field"><label>Age</label><input type="number" id="profileAge" placeholder="e.g., 35"></div>
-        <div class="field"><label>Base Currency</label><input type="text" id="currency" value="USD" placeholder="USD, EUR, GBP"></div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Client Name</label>
+          <input type="text" id="profileName" placeholder="e.g. Jane Doe">
+        </div>
+        <div class="field-group">
+          <label>Age</label>
+          <input type="number" id="profileAge" placeholder="e.g. 40">
+        </div>
+        <div class="field-group">
+          <label>Reporting Currency</label>
+          <select id="currency">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="UGX">UGX (USh)</option>
+            <option value="KES">KES (KSh)</option>
+          </select>
+        </div>
       </div>
-      <div style="text-align: right;">
-        <button class="btn" onclick="showStep(2)">Next: Define Goals &rarr;</button>
-      </div>
+      <button class="btn btn-action" onclick="showStep(2)">Next: Define Goals &rarr;</button>
     </div>
 
     <div id="step2" class="step">
-      <h2>What are you investing for?</h2>
-      <div class="grid" style="background: #f8fafc; padding: 1.5rem; border-radius: 0.5rem; border: 1px dashed #cbd5e1; margin-bottom: 1.5rem;">
-        <div class="field"><label>Goal Name</label><input type="text" id="goalName" placeholder="e.g. Retirement, Villa"></div>
-        <div class="field"><label>Category</label>
+      <div class="form-grid" style="background: #f1f5f9; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+        <div class="field-group">
+          <label>Goal Name</label>
+          <input type="text" id="goalName" placeholder="e.g. Retirement">
+        </div>
+        <div class="field-group">
+          <label>Goal Category</label>
           <select id="goalCategory">
-            <option value="Retirement">Retirement (Long Term)</option>
-            <option value="Education">Education (Medium Term)</option>
-            <option value="Health">Health (Conservative)</option>
+            <option value="Retirement">Retirement</option>
+            <option value="Education">Education</option>
             <option value="Home">Home Purchase</option>
+            <option value="Health">Healthcare</option>
             <option value="Wealth">General Wealth</option>
           </select>
         </div>
-        <div class="field"><label>Target Amount</label><input type="number" id="goalAmount" placeholder="100000"></div>
-        <div class="field"><label>Target Date</label><input type="month" id="goalDate"></div>
-        <div style="grid-column: span 2; text-align: right;">
-          <button class="btn" onclick="addGoal()">+ Add Goal to Plan</button>
+        <div class="field-group">
+          <label>Target Amount</label>
+          <input type="number" id="goalAmount" placeholder="1000000">
+        </div>
+        <div class="field-group">
+          <label>Target Date</label>
+          <input type="month" id="goalDate">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button class="btn" style="width: 100%;" onclick="addGoal()">+ Add Goal</button>
         </div>
       </div>
-      
+
       <div id="goalsList"></div>
       
-      <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
-        <button class="btn btn-secondary" onclick="showStep(1)">&larr; Back</button>
-        <button class="btn" onclick="showStep(3)">Next: Risk Profile &rarr;</button>
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <button class="btn btn-secondary" onclick="showStep(1)">Back</button>
+        <button class="btn" style="flex:1;" onclick="showStep(3)">Next: Strategy</button>
       </div>
     </div>
 
     <div id="step3" class="step">
-      <h2>Risk Tolerance & Constraints</h2>
-      <div class="grid">
-        <div class="field"><label>Risk Capacity</label>
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Risk Tolerance</label>
           <select id="riskBand">
-            <option value="Conservative">Conservative (Preservation focus)</option>
+            <option value="Conservative">Conservative (Preservation)</option>
             <option value="Balanced" selected>Balanced (Growth & Income)</option>
             <option value="Growth">Growth (Capital Appreciation)</option>
             <option value="High Growth">High Growth (Aggressive)</option>
           </select>
         </div>
-        <div class="field"><label>Monthly Contribution Capacity</label><input type="number" id="monthlyContrib" placeholder="e.g. 2000"></div>
+        <div class="field-group">
+          <label>Monthly Contribution</label>
+          <input type="number" id="monthlyContrib" placeholder="5000">
+        </div>
       </div>
-      
-      <div class="field" style="background: #fff7ed; padding: 1rem; border-radius: 0.5rem; border: 1px solid #fed7aa;">
-        <label style="color: #9a3412;">Investment Constraints (Toggles)</label>
+
+      <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+        <label>Advanced Asset Constraints</label>
         <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
-          <label style="font-weight: normal; display: flex; align-items: center; gap: 0.5rem;">
-            <input type="checkbox" id="enablePrivate" style="width: auto;"> Allow Private Markets (PE/Credit)
+          <label style="font-weight: normal; font-size: 0.9rem; text-transform: none; display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" id="enablePrivate" style="width: auto;"> Allow Private Markets
           </label>
-          <label style="font-weight: normal; display: flex; align-items: center; gap: 0.5rem;">
+          <label style="font-weight: normal; font-size: 0.9rem; text-transform: none; display: flex; align-items: center; gap: 0.5rem;">
             <input type="checkbox" id="enableCrypto" style="width: auto;"> Allow Digital Assets
           </label>
         </div>
       </div>
 
-      <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
-        <button class="btn btn-secondary" onclick="showStep(2)">&larr; Back</button>
-        <button class="btn" onclick="generatePlan()">Generate IPS Report &rarr;</button>
+      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <button class="btn btn-secondary" onclick="showStep(2)">Back</button>
+        <button class="btn btn-action" onclick="generatePlan()">Generate IPS Report &rarr;</button>
       </div>
     </div>
 
     <div id="step4" class="step">
-      <h2>Investment Policy Statement</h2>
-      <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">
-        This document outlines your investment strategy based on the parameters provided. 
-        <a href="#" onclick="copyText()" style="margin-left: 1rem; color: var(--primary);">Copy to Clipboard</a>
-      </p>
-      <div id="summaryOutput">Processing data...</div>
-      <div style="margin-top: 2rem;">
-        <button class="btn btn-secondary" onclick="showStep(3)">&larr; Edit Inputs</button>
+      <div id="reportView">
+        <div style="text-align: center; padding: 2rem; color: #64748b;">
+          Generating Analysis...
+        </div>
+      </div>
+      
+      <div class="no-print" style="margin-top: 2rem; display: flex; gap: 1rem;">
+        <button class="btn btn-secondary" onclick="showStep(3)">Edit Inputs</button>
+        <button class="btn" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
+
   </div>
 </div>
 
 <script>
-  // STATE MANAGEMENT
+  // --- STATE ---
   let goals = [];
-  
+  let charts = []; // Store chart instances to destroy them before redrawing
+
+  // --- NAVIGATION ---
   function showStep(n) {
     document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     document.getElementById('step'+n).classList.add('active');
-    document.querySelectorAll('.tab')[n-1].classList.add('active');
+    document.querySelectorAll('.nav-item')[n-1].classList.add('active');
   }
 
+  // --- GOAL MANAGEMENT ---
   function addGoal() {
     const name = document.getElementById('goalName').value;
     const amount = document.getElementById('goalAmount').value;
     const date = document.getElementById('goalDate').value;
     const category = document.getElementById('goalCategory').value;
 
-    if(!name || !amount || !date) return alert("Please fill all goal fields");
-
+    if(!name || !amount || !date) return alert("Please fill all fields.");
     goals.push({ name, amount, date, category });
     renderGoals();
-    
-    // Clear inputs
     document.getElementById('goalName').value = '';
     document.getElementById('goalAmount').value = '';
   }
 
   function renderGoals() {
     const container = document.getElementById('goalsList');
-    if (goals.length === 0) {
-      container.innerHTML = '<p style="color: #9ca3af; text-align: center; font-style: italic;">No goals added yet.</p>';
-      return;
-    }
-    container.innerHTML = goals.map((g, i) => `
-      <div class="goal-item">
-        <div>
-          <strong>${g.name}</strong> <span class="tag">${g.category}</span><br>
-          <span style="font-size: 0.85rem; color: #6b7280;">Target: ${Number(g.amount).toLocaleString()} by ${g.date}</span>
+    container.innerHTML = goals.length ? '' : '<p style="text-align:center; color:#94a3b8;">No goals added yet.</p>';
+    goals.forEach((g, i) => {
+      container.innerHTML += `
+        <div class="goal-card">
+          <div class="goal-info">
+            <strong>${g.name} <span style="font-size:0.8rem; background:#e0f2fe; color:#0284c7; padding:2px 6px; border-radius:4px;">${g.category}</span></strong>
+            <span>Target: ${Number(g.amount).toLocaleString()} by ${g.date}</span>
+          </div>
+          <button onclick="goals.splice(${i},1); renderGoals()" style="background:none; border:none; color:#ef4444; font-weight:bold; cursor:pointer;">&times;</button>
         </div>
-        <button onclick="goals.splice(${i},1); renderGoals()" style="color: #ef4444; border:none; background:none; cursor:pointer; font-weight: bold; padding: 0.5rem;">&times; Remove</button>
-      </div>
-    `).join('');
+      `;
+    });
   }
 
-  function copyText() {
-    const text = document.getElementById('summaryOutput').innerText;
-    navigator.clipboard.writeText(text).then(() => alert("IPS Copied!"));
-  }
-
-  // --- API INTEGRATION ---
+  // --- API CALL ---
   async function generatePlan() {
     showStep(4);
-    document.getElementById('summaryOutput').innerText = "Connecting to Financial Engine...\nCalculating Projections...\nOptimizing Allocations...";
-
+    
     const payload = {
       profile: {
         name: document.getElementById('profileName').value || "Valued Client",
@@ -227,99 +278,156 @@
     };
 
     try {
-      const response = await fetch('/api/save_and_analyze', {
+      const res = await fetch('/api/save_and_analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
       });
-      
-      const result = await response.json();
-      displayProfessionalResults(result.data); // USING NEW DISPLAY FUNCTION
-      
-    } catch (err) {
-      document.getElementById('summaryOutput').innerText = "Error connecting to server. Ensure Python app.py is running.\n\n" + err;
+      const result = await res.json();
+      renderReport(result.data);
+    } catch (e) {
+      document.getElementById('reportView').innerHTML = `<p style="color:red; text-align:center;">Error: ${e.message}. Is app.py running?</p>`;
     }
   }
 
-  // --- NEW PROFESSIONAL REPORT GENERATOR ---
-  function displayProfessionalResults(data) {
-    const currency = data.profile.currency || "USD";
+  // --- RENDER IPS REPORT ---
+  function renderReport(data) {
+    const currency = data.profile.currency;
     const dateStr = new Date().toLocaleDateString();
-    
-    let doc = `INVESTMENT POLICY STATEMENT (IPS)
-================================================================
-CLIENT: ${data.profile.name.toUpperCase()}
-DATE:   ${dateStr}
-================================================================
 
-1. EXECUTIVE SUMMARY
-----------------------------------------------------------------
-This document defines the investment objectives, constraints, 
-and strategy for ${data.profile.name}.
+    let html = `
+      <div class="report-header">
+        <div style="display:flex; justify-content:space-between; align-items:end;">
+          <div>
+            <h1 style="font-size:1.8rem; margin:0; color:var(--primary);">Investment Policy Statement</h1>
+            <p style="margin:0; color:var(--text-muted);">Prepared for: <strong>${data.profile.name}</strong></p>
+          </div>
+          <div style="text-align:right;">
+            <p style="margin:0; font-size:0.9rem;">${dateStr}</p>
+            <p style="margin:0; font-size:0.9rem;">Risk Band: <strong>${data.risk.band}</strong></p>
+          </div>
+        </div>
+      </div>
 
-* RISK PROFILE:        ${data.risk.band.toUpperCase()}
-* MONTHLY CONTRIBUTION: ${Number(data.contributions.targetMonthly).toLocaleString()} ${currency}
-* NUMBER OF GOALS:     ${data.goals.length}
+      <div class="report-section">
+        <div class="report-title">Executive Summary</div>
+        <p>
+          This IPS defines the strategic asset allocation for <strong>${data.profile.name}</strong>. 
+          The portfolio is constructed using a <strong>${data.risk.band}</strong> risk mandate, 
+          with a total monthly contribution capacity of <strong>${Number(data.contributions.targetMonthly).toLocaleString()} ${currency}</strong>.
+        </p>
+      </div>
+    `;
 
-2. INVESTMENT CONSTRAINTS & MANDATES
-----------------------------------------------------------------
-The following constraints have been applied to the portfolio 
-construction process:
-
-[ ${data.risk.enablePrivate ? "X" : " "} ] PRIVATE MARKETS: ${data.risk.enablePrivate ? "Authorized (PE/Credit allowed)" : "Restricted (Public markets only)"}
-[ ${data.risk.enableCrypto ? "X" : " "} ] DIGITAL ASSETS:  ${data.risk.enableCrypto ? "Authorized (Bitcoin/ETH allowed)" : "Restricted (No crypto exposure)"}
-
-3. GOAL ANALYSIS & STRATEGIC ALLOCATION
-----------------------------------------------------------------
-`;
-
-    data.goals.forEach((g, i) => {
+    // Render Goals
+    data.goals.forEach((g, index) => {
       const analysis = g.analysis;
-      const amount = Number(g.amount).toLocaleString();
-      const shortfall = Number(g.amount - analysis.future_value).toLocaleString();
+      const statusClass = analysis.status === "Shortfall" ? "status-danger" : "status-success";
+      const canvasId = `chart-${index}`;
       
-      doc += `\nGOAL #${i+1}: ${g.name.toUpperCase()} (${g.category})
-${'-'.repeat(40)}
-> Horizon:         ${analysis.years} Years
-> Target Amount:   ${currency} ${amount}
-> Strategy Model:  ${analysis.portfolio_name}
-> Expected Return: ${analysis.expected_return}% (Annualized)
+      html += `
+        <div class="goal-report-item">
+          <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+            <div>
+              <h3 style="margin:0; font-size:1.2rem;">${g.name} <span class="status-badge ${statusClass}">${analysis.status}</span></h3>
+              <p style="margin:0; color:#64748b; font-size:0.9rem;">${g.category} &bull; ${analysis.years} Year Horizon</p>
+            </div>
+            <div style="text-align:right;">
+              <strong style="display:block; font-size:1.2rem;">${currency} ${Number(analysis.future_value).toLocaleString()}</strong>
+              <span style="font-size:0.8rem; color:#64748b;">Projected Value vs ${Number(g.amount).toLocaleString()} Target</span>
+            </div>
+          </div>
 
-PROJECTION:
-> Future Value:    ${currency} ${Number(analysis.future_value).toLocaleString()}
-> Feasibility:     ${analysis.status.toUpperCase()} (Score: ${analysis.feasibility_score})
-
-ACTION ITEM:
-`;
-      if (analysis.status === "Shortfall") {
-        doc += `! CRITICAL: Projected shortfall of ${currency} ${shortfall}.\n  RECOMMENDATION: Increase monthly contributions to ${currency} ${Number(analysis.required_monthly).toLocaleString()} or extend timeline.`;
-      } else if (analysis.status === "Surplus") {
-        doc += `* ON TRACK: Projected surplus. Consider reducing risk or increasing goal target.`;
-      } else {
-        doc += `* ON TRACK: Plan is currently meeting objectives.`;
-      }
-
-      doc += `\n\nTARGET ASSET ALLOCATION:
-------------------------
-`;
-      // Sort assets by weight descending
-      const sortedAssets = Object.entries(analysis.final_weights).sort(([,a], [,b]) => b - a);
-      sortedAssets.forEach(([asset, weight]) => {
-        const percentage = (weight * 100).toFixed(1);
-        const bar = "█".repeat(Math.round(percentage / 4));
-        doc += `${asset.padEnd(20)} | ${percentage.padStart(5)}% | ${bar}\n`;
-      });
-      doc += `\n================================================================\n`;
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
+            <div>
+              <div class="report-title">Strategy Metrics</div>
+              <ul style="list-style:none; padding:0; font-size:0.9rem; line-height:2;">
+                <li><strong>Model:</strong> ${analysis.portfolio_name}</li>
+                <li><strong>Expected Return:</strong> ${analysis.expected_return}%</li>
+                <li><strong>Feasibility Score:</strong> ${analysis.feasibility_score}</li>
+                <li><strong>Required Monthly:</strong> ${currency} ${Number(analysis.required_monthly).toLocaleString()}</li>
+              </ul>
+              ${analysis.status === 'Shortfall' ? 
+                `<p style="font-size:0.85rem; color:#dc2626; background:#fee2e2; padding:0.5rem; border-radius:4px;">
+                 <strong>Action Item:</strong> Consider increasing contributions or extending the timeline.
+                 </p>` : ''}
+            </div>
+            <div>
+              <div class="report-title">Target Allocation</div>
+              <div class="chart-container">
+                <canvas id="${canvasId}"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     });
 
-    doc += `
-4. GOVERNANCE & REVIEW POLICY
-----------------------------------------------------------------
-REBALANCING:
-The portfolio shall be rebalanced if any asset class deviates 
-by more than +/- 5% from its target allocation to ensure 
-consistent risk exposure.
+    html += `
+      <div class="report-section" style="font-size:0.8rem; color:#94a3b8; text-align:center; margin-top:3rem;">
+        <p>This document is for planning purposes only. Returns are projections based on historical data and are not guaranteed.</p>
+        <p>&copy; ${new Date().getFullYear()} WealthEngine Robo-Advisor</p>
+      </div>
+    `;
 
-REVIEW SCHEDULE:
-This IPS shall be reviewed annually or upon significant changes 
-in the client's financial circumstances (e.
+    document.getElementById('reportView').innerHTML = html;
+
+    // Initialize Charts after HTML injection
+    data.goals.forEach((g, index) => {
+      renderChart(`chart-${index}`, g.analysis.final_weights);
+    });
+  }
+
+  function renderChart(canvasId, weights) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    
+    // Convert weights object to arrays
+    const labels = Object.keys(weights);
+    const data = Object.values(weights).map(w => (w * 100).toFixed(1));
+
+    // Fintech Color Palette
+    const colors = [
+      '#0f172a', '#334155', '#475569', // Dark Blues (Core)
+      '#2563eb', '#3b82f6', '#60a5fa', // Bright Blues (Growth)
+      '#059669', '#10b981',            // Greens (Alts)
+      '#d97706', '#f59e0b'             // Gold/Commodities
+    ];
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: colors.slice(0, labels.length),
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } }
+        }
+      }
+    });
+  }
+
+  // Load saved data
+  window.onload = async () => {
+    try {
+      const res = await fetch('/api/load');
+      const data = await res.json();
+      if(data.goals) {
+        goals = data.goals;
+        renderGoals();
+        if(data.profile) {
+          document.getElementById('profileName').value = data.profile.name || '';
+          document.getElementById('profileAge').value = data.profile.age || '';
+        }
+      }
+    } catch(e) {}
+  };
+</script>
+</body>
+</html>
