@@ -163,13 +163,14 @@ def analyze_plan(data):
     Main entry point. Receives the full user data object, 
     calculates projections, and returns enriched data.
     """
-    risk_band = data['risk'].get('band', 'Balanced')
-    enable_private = data['risk'].get('enablePrivate', False)
-    enable_crypto = data['risk'].get('enableCrypto', False)
-    
-    monthly_contrib = float(data['contributions'].get('targetMonthly') or 0)
+    risk = data.get('risk') or {}
+    contributions = data.get('contributions') or {}
+    enable_private = risk.get('enablePrivate', False)
+    enable_crypto = risk.get('enableCrypto', False)
+
+    monthly_contrib = float(contributions.get('targetMonthly') or 0)
     if monthly_contrib == 0:
-        monthly_contrib = float(data['contributions'].get('minMonthly') or 0)
+        monthly_contrib = float(contributions.get('minMonthly') or 0)
 
     results = []
 
@@ -204,3 +205,21 @@ def analyze_plan(data):
         status = "On Track"
         if feasibility < 0.9: status = "Shortfall"
         if feasibility > 1.1:
+            status = "Surplus"
+
+        # Enhance the goal object with analysis
+        goal['analysis'] = {
+            'years': round(years, 1),
+            'portfolio_name': base_port['name'],
+            'expected_return': round(p_ret * 100, 2),
+            'volatility': round(p_vol * 100, 2),
+            'final_weights': final_weights,
+            'future_value': round(fv, 2),
+            'required_monthly': round(req_contrib, 2),
+            'feasibility_score': round(feasibility, 2),
+            'status': status
+        }
+        results.append(goal)
+
+    data['goals'] = results
+    return data

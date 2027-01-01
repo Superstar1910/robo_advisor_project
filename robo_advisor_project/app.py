@@ -5,7 +5,7 @@ from financial_engine.core_logic import analyze_plan
 
 app = Flask(__name__)
 
-DATA_FILE = "user_data.json"
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_data.json")
 
 @app.route('/')
 def home():
@@ -18,10 +18,15 @@ def save_and_analyze():
     Receives user data, runs the financial engine analysis, 
     saves to disk (mock DB), and returns the results.
     """
-    user_data = request.json
+    user_data = request.get_json(silent=True)
+    if not isinstance(user_data, dict):
+        return jsonify({"status": "error", "message": "Expected a JSON object."}), 400
     
     # Run the Python Financial Engine
-    analyzed_data = analyze_plan(user_data)
+    try:
+        analyzed_data = analyze_plan(user_data)
+    except (ValueError, TypeError, AttributeError) as exc:
+        return jsonify({"status": "error", "message": f"Invalid plan data: {exc}"}), 400
     
     # Save to JSON file (Mock Database persistence)
     with open(DATA_FILE, 'w') as f:
@@ -42,4 +47,4 @@ def load_data():
     return jsonify({})
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', port=5000)
