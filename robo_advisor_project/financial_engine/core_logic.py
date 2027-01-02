@@ -204,3 +204,21 @@ def analyze_plan(data):
         status = "On Track"
         if feasibility < 0.9: status = "Shortfall"
         if feasibility > 1.1:
+            status = "Surplus"
+
+        # Enhance the goal object with analysis
+        goal['analysis'] = {
+            'years': round(years, 1),
+            'portfolio_name': base_port['name'],
+            'expected_return': round(p_ret * 100, 2),
+            'volatility': round(p_vol * 100, 2),
+            'final_weights': final_weights,
+            'future_value': round(fv, 2),
+            'required_monthly': round(req_contrib, 2),
+            'feasibility_score': round(feasibility, 2),
+            'status': status
+        }
+        results.append(goal)
+
+    data['goals'] = results
+    return data
